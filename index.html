@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Abhay ❤️ Akshita</title>
+    <style>
+        /* MOBILE RESET & FONTS */
+        * { box-sizing: border-box; font-family: 'Courier New', Courier, monospace; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; background-color: #050505; color: #00ff66; min-height: 100vh; overflow-x: hidden; transition: 1s; }
+        
+        /* MUSIC FLOATER */
+        #music-notice { position: fixed; top: 12px; right: 12px; background: rgba(255, 71, 126, 0.95); padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; border: none; color: #fff; z-index: 99999; cursor: pointer; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+
+        /* SCREENS GENERAL */
+        #terminal-screen, #quiz-screen, #gate-screen, #dashboard-screen, #wheel-screen, #skydiving-screen { display: none; width: 100vw; min-height: 100vh; }
+        
+        /* SCREEN 1: TERMINAL (FULL RESPONSIVE LOGS) */
+        #terminal-screen { display: block; padding: 15px; font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; overflow-y: auto; height: 100vh; }
+        .cursor { display: inline-block; width: 8px; background-color: #00ff66; animation: blink 0.6s infinite; }
+        
+        /* SCREEN 2: QUIZ SCREEN */
+        #quiz-screen { text-align: center; padding: 15px; background: #0a0a12; justify-content: center; align-items: center; flex-direction: column; }
+        .quiz-container { width: 100%; max-width: 340px; background: rgba(255,255,255,0.04); border: 2px solid #ff477e; border-radius: 15px; padding: 20px; box-shadow: 0 0 15px rgba(255,71,126,0.2); }
+        .date-btn { display: block; width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ff477e; background: transparent; color: #ff477e; font-size: 0.95rem; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .date-btn:active { background: #ff477e; color: #fff; }
+        .wrong-msg { color: #ff4d4d; font-size: 0.8rem; margin-top: 10px; display: none; font-weight: bold; }
+
+        /* SCREEN 3: CLOUD GATE */
+        #gate-screen { height: 100vh; position: relative; background: linear-gradient(to bottom, #111424, #3a4160, #6f759e); overflow: hidden; }
+        .cloud-bg { position: absolute; width: 100%; height: 100%; background: url('https://scontent.xx.fbcdn.net/v/t1.15752-9/695713999_1770833023909999_1312651733838092511_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=100&ccb=1-7&_nc_sid=9f807c&_nc_ohc=QpZAisKMhcMQ7kNvwEpSN_O&_nc_oc=AdoK67127VnHSrd6Sutp1juxtGZErTgCVG6ZnvOGG8XFVoy16xf-FhVbEjqw2UNGz7XrvvLcIV22YmdVNaByRahL&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent.xx&oh=03_Q7cD5QFpX95nQhOZ7u6EtfbNe5mJcSaR3D3yyUIrv1NBTdx2LQ&oe=6A3CCEB4') center/cover; opacity: 0.3; mix-blend-mode: overlay; }
+        .gate-container { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); width: 160px; height: 240px; display: flex; z-index: 5; transition: 1.8s ease-in-out; }
+        .gate-door { width: 50%; height: 100%; background: linear-gradient(135deg, #ffd700, #b8860b); border: 2px solid #fff; box-shadow: 0 0 20px rgba(255,215,0,0.5); transition: transform 1.8s ease-in-out; transform-origin: left center; }
+        .gate-door.right { transform-origin: right center; }
+        .open-gates .left { transform: rotateY(-110deg); }
+        .open-gates .right { transform: rotateY(110deg); }
+        .open-gates .gate-container { opacity: 0; transform: translate(-50%, -50%) scale(1.5); pointer-events: none; }
+        #welcome-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-family: sans-serif; font-size: 1.1rem; text-align: center; text-shadow: 0 0 15px #ff477e; opacity: 0; transition: 1.2s; z-index: 2; width: 85%; line-height: 1.6; font-weight: bold; }
+
+        /* SCREEN 4: DASHBOARD & GALLERY */
+        #dashboard-screen { padding: 15px; min-height: 100vh; text-align: center; background-image: linear-gradient(rgba(10, 5, 25, 0.9), rgba(5, 5, 5, 0.97)), url('https://scontent.xx.fbcdn.net/v/t1.15752-9/708312053_2295116390895699_7597209385153613263_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=104&ccb=1-7&_nc_sid=9f807c&_nc_ohc=ZsCA0lUP_EkQ7kNvwHWh3F3&_nc_oc=AdqjZnqQvpCiNUpV--8TLSfT2H89zel83eiMSznqioHm1pUS9HoEYK1cUv4MHXnyBFllXWsZSz3Thwt-Q8yf8syd&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent.xx&oh=03_Q7cD5QG1lyL1La-L9leWTZa_K9evhbd71Ea35oAySz8z0LS-lA&oe=6A3CDAF0'); background-size: cover; background-position: center; color: #fff; }
+        .gallery-wrapper { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; margin: 20px auto; }
+        .gallery-img { width: 75px; height: 75px; border: 2px solid #fff; border-radius: 8px; object-fit: cover; }
+        .qa-title { color: #ff477e; font-size: 1.3rem; margin-top: 25px; font-family: sans-serif; }
+        .qa-container { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 15px auto; }
+        .qa-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 71, 126, 0.3); color: white; padding: 12px; border-radius: 12px; cursor: pointer; text-align: left; font-size: 0.85rem; font-family: sans-serif; }
+        .next-flow-btn { background: #00ff66; color: black; font-weight: bold; border: none; padding: 14px 35px; font-size: 1.1rem; border-radius: 25px; cursor: pointer; margin-top: 25px; box-shadow: 0 0 10px #00ff66; font-family: sans-serif; }
+
+        /* SCREEN 5: SPIN WHEEL */
+        #wheel-screen { padding: 30px 15px; text-align: center; background: radial-gradient(circle, #2d0b3d 0%, #050505 100%); min-height: 100vh; color: white; }
+        .wheel-box { position: relative; width: 260px; height: 260px; margin: 30px auto; }
+        .wheel-pointer { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 20px solid #ff477e; z-index: 99; }
+        .main-wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #fff; background: conic-gradient(#ff477e 0deg 90deg, #333 90deg 180deg, #ff477e 180deg 270deg, #333 270deg 360deg); position: relative; transition: transform 4s cubic-bezier(0.15, 0.85, 0.15, 1); box-shadow: 0 0 25px rgba(255,71,126,0.5); }
+        .wheel-text-label { position: absolute; width: 100%; height: 100%; text-align: center; font-weight: bold; font-size: 1rem; color: #fff; font-family: sans-serif; text-shadow: 0 2px 4px #000; }
+        .label-1 { transform: rotate(45deg) translateY(22px); }
+        .label-2 { transform: rotate(135deg) translateY(22px); }
+        .label-3 { transform: rotate(225deg) translateY(22px); }
+        .label-4 { transform: rotate(315deg) translateY(22px); }
+        .wheel-center-photo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70px; height: 70px; border-radius: 50%; border: 3px solid #fff; background: url('https://scontent.xx.fbcdn.net/v/t1.15752-9/708312053_2295116390895699_7597209385153613263_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=104&ccb=1-7&_nc_sid=9f807c&_nc_ohc=ZsCA0lUP_EkQ7kNvwHWh3F3&_nc_oc=AdqjZnqQvpCiNUpV--8TLSfT2H89zel83eiMSznqioHm1pUS9HoEYK1cUv4MHXnyBFllXWsZSz3Thwt-Q8yf8syd&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent.xx&oh=03_Q7cD5QG1lyL1La-L9leWTZa_K9evhbd71Ea35oAySz8z0LS-lA&oe=6A3CDAF0') center/cover; z-index: 10; }
+
+        .lever-area { display: flex; flex-direction: column; align-items: center; margin-top: 20px; }
+        .lever-base { width: 50px; height: 35px; background: #333; border: 2px solid #555; border-radius: 5px; position: relative; }
+        .lever-stick { width: 10px; height: 65px; background: linear-gradient(to right, #aaa, #fff, #aaa); position: absolute; left: 18px; bottom: 15px; transform-origin: bottom center; transition: 0.3s; }
+        .lever-ball { width: 28px; height: 28px; background: #ff4d4d; border-radius: 50%; position: absolute; top: -20px; left: -9px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: bold; font-family: sans-serif; color: white; }
+        .lever-pulled .lever-stick { transform: rotateX(60deg) scaleY(0.6); }
+
+        /* SMOOCH BLAST OVERLAY */
+        #kiss-blast-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(255,71,126,0.3); z-index: 99999; justify-content: center; align-items: center; flex-direction: column; }
+        .giant-lips { font-size: 10rem; animation: popMuah 1s infinite alternate; }
+        .muah-text { font-size: 2rem; color: #fff; font-weight: bold; font-family: sans-serif; text-shadow: 0 4px 10px #ff477e; }
+
+        /* SCREEN 6: SKYDIVING ACTION (MOBILE COMPACT) */
+        #skydiving-screen { position: relative; height: 100vh; background: linear-gradient(to bottom, #1a2a6c, #b21f1f, #fdbb2d); overflow: hidden; }
+        .plane { position: absolute; top: 12%; left: -80px; font-size: 2.5rem; z-index: 10; transition: transform 3.5s linear; }
+        .skydiver-boy { position: absolute; top: 12%; left: 45%; font-size: 2rem; display: none; z-index: 9; }
+        .ground-girl { position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%); font-size: 2.3rem; z-index: 8; }
+        .gift-box-emoji { position: absolute; bottom: 13%; left: 42%; font-size: 1.5rem; display: none; animation: floatBox 0.8s infinite alternate; }
+
+        /* PROPOSAL BOX QUESTION POPUP */
+        #proposal-popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 85%; max-width: 320px; background: rgba(15,15,25,0.98); border: 2px solid #00ff66; border-radius: 15px; padding: 25px; text-align: center; z-index: 99999; box-shadow: 0 0 25px #00ff66; }
+        .prop-btn { padding: 10px 25px; font-size: 1rem; border-radius: 8px; border: none; cursor: pointer; margin: 8px; font-weight: bold; }
+        .btn-yes { background: #00ff66; color: #000; }
+        .btn-no { background: #ff4d4d; color: #fff; position: relative; }
+
+        /* 👑 ULTIMATE REVEAL OVERLAY (KISS RAIN & BIG PHOTO) */
+        #final-reveal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #050508; z-index: 999999; justify-content: flex-start; align-items: center; flex-direction: column; color: #fff; overflow-y: auto; padding: 20px 15px; }
+        .thanks-title { font-family: 'Georgia', serif; font-size: 1.5rem; color: #ffd700; text-align: center; margin: 20px 0 10px 0; font-weight: bold; text-shadow: 0 0 15px rgba(255,215,0,0.6); animation: pulseHeart 2s infinite; }
+        .emotional-text { font-family: sans-serif; font-size: 1.1rem; color: #ff477e; text-align: center; font-weight: bold; margin: 0 10px 20px 10px; line-height: 1.5; text-shadow: 0 0 10px rgba(255,71,126,0.4); }
+        .heart-photo-frame { width: 240px; height: 240px; border-radius: 20px; border: 4px solid #ff477e; object-fit: cover; box-shadow: 0 0 25px #ff477e; margin-bottom: 20px; }
+
+        /* GENERAL POPUPS */
+        .popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 85%; max-width: 320px; background: rgba(20, 20, 30, 0.98); border: 2px solid #ff477e; border-radius: 15px; padding: 20px; z-index: 99999; text-align: center; }
+        .close-btn { background: #ff477e; color: white; border: none; padding: 8px 20px; border-radius: 15px; cursor: pointer; margin-top: 15px; }
+        .popup-ans { font-family: sans-serif; color: #fff; font-size: 0.95rem; }
+        
+        /* RAINING KISSES STYLE */
+        .falling-kiss { position: fixed; pointer-events: none; z-index: 999999; font-size: 24px; animation: fallDown 3s linear forwards; }
+
+        @keyframes blink { 50% { opacity: 0; } }
+        @keyframes popMuah { 0% { transform: scale(0.6); } 100% { transform: scale(1.1); } }
+        @keyframes floatBox { 0% { transform: translateY(0); } 100% { transform: translateY(-6px); } }
+        @keyframes fallDown {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO SETUP -->
+    <button id="music-notice" onclick="toggleMusic()">🎵 Play Music</button>
+    <audio id="bg-music" loop src="https://open.spotify.com/track/1YMLgvsQdE27r30q0fsLeV"></audio>
+    <audio id="kiss-sound" src="https://assets.mixkit.co/active_storage/sfx/2324/2324-84.wav"></audio>
+
+    <!-- SCREEN 1: TERMINAL (SAARA DATA WAPAS RE-ADD KAR DIYA) -->
+    <div id="terminal-screen"><div id="terminal-text"></div><span class="cursor">&nbsp;</span></div>
+
+    <!-- SCREEN 2: QUIZ -->
+    <div id="quiz-screen">
+        <div class="quiz-container">
+            <h2 style="color: #ff477e; margin-top:0; font-family: sans-serif; font-size: 1.3rem;">🔒 Heart Matrix Lock</h2>
+            <p style="color: #fff; font-weight: bold; margin: 15px 0; font-size: 0.95rem;">Hamari relationship me aane ki date kya thi? 🥺</p>
+            <button class="date-btn" onclick="wrongAnswer()">14 February 2026</button>
+            <button class="date-btn" onclick="wrongAnswer()">01 January 2026</button>
+            <button class="date-btn" onclick="correctAnswer()">07 May 2026 ✨</button>
+            <button class="date-btn" onclick="wrongAnswer()">21 September 2025</button>
+            <div class="wrong-msg" id="quiz-error">Galat jawab Akshita! Maar khani hai? Dimaag lagao! 🧐</div>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: CLOUD GATE -->
+    <div id="gate-screen">
+        <div class="cloud-bg"></div>
+        <div class="gate-container" id="gates"><div class="gate-door left"></div><div class="gate-door right"></div></div>
+        <div id="welcome-text">
+            Thnqq mera bccha meri life mai aane k liye... ❤️<br><br>
+            Aur kya han, soch mai pd gye? 🤔<br>
+            Mere dil mai bss aap hi ho aur kuch bhi nahi mera cutu! 🥰✨
+        </div>
+    </div>
+
+    <!-- SCREEN 4: DASHBOARD -->
+    <div id="dashboard-screen">
+        <h2 style="color: #ff477e; font-family: sans-serif; margin-top: 15px; font-size: 1.4rem;">✨ Akshita's Safe Haven ✨</h2>
+        <div class="gallery-wrapper">
+            <img class="gallery-img" src="https://scontent.fdel65-3.fna.fbcdn.net/v/t1.15752-9/707521492_1984971182378479_5604360698613837799_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=100&ccb=1-7&_nc_sid=9f807c&_nc_ohc=SOaAWgIuT9EQ7kNvwGgkxsC&_nc_oc=AdqOCqkoGYuWeDNRJYP7PlTZZNu3VzrAcDb42UeSpl4NO_7EY-Rx9XQB9YD-U1Dmip0&_nc_zt=23&_nc_ht=scontent.fdel65-3.fna&_nc_ss=7baaf&oh=03_Q7cD5QFbcO3YyYQznGcOUZRDIVkYg9KxoYYUi-JjapwEZEZgXA&oe=6A3CC907">
+            <img class="gallery-img" src="https://scontent.xx.fbcdn.net/v/t1.15752-9/696042165_1792746195424262_6903605858006137865_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=111&ccb=1-7&_nc_sid=9f807c&_nc_ohc=gXk6PY9QepEQ7kNvwEePvx9&_nc_oc=AdpZjA87w--XUvlY-7REOYIOcdSl5m5pO_WdBhsJMpWrcV39s-KKMR9OXTfRPkOG8Vv3zP_PNiRE_ZXrxODvNwDa&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent.xx&oh=03_Q7cD5QE21qal7sY_v6laARqyuoQPEiCgIc2z0qTx5fpo5zOK9g&oe=6A3CD893">
+            <img class="gallery-img" src="https://scontent.xx.fbcdn.net/v/t1.15752-9/702568056_2764167870630945_2896816784115656059_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=110&ccb=1-7&_nc_sid=9f807c&_nc_ohc=nWfJxKHOej8Q7kNvwGDrX6U&_nc_oc=AdrAlhhBKAaS4w1Rk_W_lXeBPhj94Gt79GkWi5ZDpLwxFnGFb8dxdOwW2N_0rxlnTwIvcTR2iORCQwcGOs330Qmp&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent.xx&oh=03_Q7cD5QH2Schn8pfigIpPqtIvf_erqe_4kZYsfgig2WYtINCIHQ&oe=6A3CEDB6">
+            <img class="gallery-img" src="https://scontent.xx.fbcdn.net/v/t1.15752-9/708312053_2295116390895699_7597209385153613263_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=fc17b8&_nc_ohc=ZsCA0lUP_EkQ7kNvwHWh3F3&_nc_oc=AdqjZnqQvpCiNUpV--8TLSfT2H89zel83eiMSznqioHm1pUS9HoEYK1cUv4MHXnyBFllXWsZSz3Thwt-Q8yf8syd&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent.xx&oh=03_Q7cD5QHO1twdU8uM9YDjd9LIMgLE9kVZjUbgYRyNhaJ9mrjqTA&oe=6A3CDAF0">
+            <img class="gallery-img" src="https://scontent.xx.fbcdn.net/v/t1.15752-9/695713999_1770833023909999_1312651733838092511_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=100&ccb=1-7&_nc_sid=9f807c&_nc_ohc=QpZAisKMhcMQ7kNvwEpSN_O&_nc_oc=AdoK67127VnHSrd6Sutp1juxtGZErTgCVG6ZnvOGG8XFVoy16xf-FhVbEjqw2UNGz7XrvvLcIV22YmdVNaByRahL&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent.xx&oh=03_Q7cD5QFpX95nQhOZ7u6EtfbNe5mJcSaR3D3yyUIrv1NBTdx2LQ&oe=6A3CCEB4">
+        </div>
+
+        <h3 class="qa-title">Aap kya jaana chahte hain? 🤔</h3>
+        <div class="qa-container">
+            <button class="qa-btn" onclick="showAnswer('fav')">👉 Abhay ka fav insan kaun hai?</button>
+            <button class="qa-btn" onclick="showAnswer('like')">👉 Abhay ko kya pasand hai sabse jyada?</button>
+            <button class="qa-btn" onclick="showAnswer('kiss')">👉 Abhay ki first lip kiss kiske saath hui?</button>
+            <button class="qa-btn" onclick="showAnswer('gf')">👉 Abhay ki gf kaun hai?</button>
+        </div>
+        <button class="next-flow-btn" onclick="goToWheelScreen()">Next Level 💞</button>
+    </div>
+
+    <!-- SCREEN 5: FIXED SPIN WHEEL -->
+    <div id="wheel-screen">
+        <h2 style="color: #ff477e; font-family: sans-serif; font-size: 1.3rem;">🎰 The Destined Reward Wheel 🎰</h2>
+        <div class="wheel-box">
+            <div class="wheel-pointer"></div>
+            <div class="main-wheel" id="wheelID">
+                <div class="wheel-text-label label-1">Kiss 💋</div>
+                <div class="wheel-text-label label-2">Hug 🤗</div>
+                <div class="wheel-text-label label-3">Kiss 💋</div>
+                <div class="wheel-text-label label-4">Hug 🤗</div>
+                <div class="wheel-center-photo"></div>
+            </div>
+        </div>
+
+        <div class="lever-area" id="leverContainer">
+            <div class="lever-base"><div class="lever-stick"><div class="lever-ball" onclick="spinTheWheel()">PULL</div></div></div>
+            <p style="color: #00ff66; margin-top: 40px; font-weight: bold; font-size: 0.85rem;">Lever pull karo apna luck test karne ke liye! 😉</p>
+        </div>
+        
+        <button class="next-flow-btn" id="to-sky-btn" style="display:none; margin: 15px auto;" onclick="goToSkydivingScreen()">Next Stage ✈️</button>
+    </div>
+
+    <!-- SMOOCH BLAST POPUP -->
+    <div id="kiss-blast-overlay">
+        <div class="giant-lips">💋</div>
+        <div class="muah-text">MUAHHHHHHHHH! 😘</div>
+    </div>
+
+    <!-- SCREEN 6: SKYDIVING ACTION SCENE -->
+    <div id="skydiving-screen">
+        <div class="plane" id="planeID">✈️</div>
+        <div class="skydiver-boy" id="boyID">🪂🧑</div>
+        <div class="ground-girl">👧</div>
+        <div class="gift-box-emoji" id="giftBoxID">🎁</div>
+    </div>
+
+    <!-- PROPOSAL DIALOG POPUP -->
+    <div id="proposal-popup">
+        <h3 style="color: #00ff66; margin:0 0 10px 0; font-family: sans-serif;">Surprise Box Opened! 🎉</h3>
+        <p style="color: #fff; font-size:1rem; font-family: sans-serif;">Would you like to open Abhay's special box? 🥺</p>
+        <button class="prop-btn btn-yes" onclick="revealUltimateClimax()">YES! 😍</button>
+        <button class="prop-btn btn-no" id="noBtn" ontouchstart="dodgeNoButton()" onmouseover="dodgeNoButton()">NO 😜</button>
+    </div>
+
+    <!-- 👑 SCREEN 7: FINAL ULTIMATE PHOTO REVEAL & KISS RAIN -->
+    <div id="final-reveal-overlay">
+        <!-- Text 1: Ache custom layout font mein -->
+        <div class="thanks-title">thnqq yrr meri life mai aane k liyee 💖</div>
+        
+        <!-- Text 2: Jo tune demand kiya exact wording -->
+        <div class="emotional-text">akshita hmesa mere sath rehna iiiii loveeee uuuu soooo muccch 🥺🔒</div>
+        
+        <!-- Akshita ki Badi si photo yahan aayegi -->
+        <!-- 👇 MANDATORY BADLAAV: Is photo link ko badal kar Akshita ki real photo laga dena -->
+        <img class="heart-photo-frame" src="https://scontent.fdel65-3.fna.fbcdn.net/v/t1.15752-9/707521492_1984971182378479_5604360698613837799_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=100&ccb=1-7&_nc_sid=9f807c&_nc_ohc=SOaAWgIuT9EQ7kNvwGgkxsC&_nc_oc=AdqOCqkoGYuWeDNRJYP7PlTZZNu3VzrAcDb42UeSpl4NO_7EY-Rx9XQB9YD-U1Dmip0&_nc_zt=23&_nc_ht=scontent.fdel65-3.fna&_nc_ss=7baaf&oh=03_Q7cD5QFbcO3YyYQznGcOUZRDIVkYg9KxoYYUi-JjapwEZEZgXA&oe=6A3CC907" alt="Akshita Portrait">
+    </div>
+
+    <!-- QA POPUPS -->
+    <div class="popup" id="ans-popup"><h3 style="color: #ff477e; margin-top:0;" id="popup-title"></h3><div class="popup-ans" id="popup-text"></div><button class="close-btn" onclick="closePopup()">Close</button></div>
+
+    <script>
+        const audio = document.getElementById('bg-music');
+        const kissSound = document.getElementById('kiss-sound');
+
+        // BOHOT SAARI FILE LOGS JO TUNE BOLI REHNE DENE KO
+        const lines = [
+            "Bypassing safe_security_layer...",
+            "Loading deep_feelings_db.sql... [OK]",
+            "Injecting affection code into core...",
+            "Analyzing target: Akshita...",
+            "Status: 100% Core Compulsory Heart Asset Found.",
+            "Syncing variables: [Abhay + Akshita] forever...",
+            "Loading security lock data matrix...",
+            "ACCESS SYSTEM GRANTED!"
+        ];
+        
+        let lineIdx = 0, charIdx = 0;
+        function typeTerminal() {
+            if (lineIdx < lines.length) {
+                if (charIdx < lines[lineIdx].length) {
+                    document.getElementById('terminal-text').innerHTML += lines[lineIdx].charAt(charIdx); charIdx++; setTimeout(typeTerminal, 20);
+                } else { document.getElementById('terminal-text').innerHTML += "<br>"; charIdx = 0; lineIdx++; setTimeout(typeTerminal, 250); }
+            } else { setTimeout(() => { document.getElementById('terminal-screen').style.display = 'none'; document.getElementById('quiz-screen').style.display = 'flex'; }, 1000); }
+        }
+        window.onload = typeTerminal;
+
+        function toggleMusic() {
+            if (audio.paused) { audio.play(); document.getElementById('music-notice').innerHTML = "⏸️ Pause Music"; }
+            else { audio.pause(); document.getElementById('music-notice').innerHTML = "🎵 Play Music"; }
+        }
+
+        function wrongAnswer() { document.getElementById('quiz-error').style.display = 'block'; }
+        function correctAnswer() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('gate-screen').style.display = 'block';
+            audio.play().catch(()=>{});
+            setTimeout(() => { document.getElementById('welcome-text').style.opacity = '1'; }, 500);
+            setTimeout(() => { document.getElementById('gate-screen').classList.add('open-gates'); }, 2200);
+            setTimeout(() => {
+                document.getElementById('gate-screen').style.display = 'none';
+                document.getElementById('dashboard-screen').style.display = 'block';
+            }, 5500);
+        }
+
+        function showAnswer(type) {
+            const popup = document.getElementById('ans-popup');
+            const title = document.getElementById('popup-title');
+            const text = document.getElementById('popup-text');
+            if(type === 'fav') { title.innerHTML = "👨 Fav Insan"; text.innerHTML = "Duniya idhar ki udhar ho jaye, par Abhay ka sabse favourite insan sirf **Akshita** hai! 🥇💖"; }
+            if(type === 'like') { title.innerHTML = "🍕 Best Choice"; text.innerHTML = "Abhay ko sabse jyada pasand hai Akshita ke saath time spend karna aur uski baatein sunna! 🥰"; }
+            if(type === 'kiss') { title.innerHTML = "💋 First Kiss"; text.innerHTML = "Abhay ki pehli lip kiss aur baaki saari feelings sirf aur sirf apni pyaari **Akshita** ke saath hi hui hai! 😉🔒"; }
+            if(type === 'gf') { title.innerHTML = "👑 The Queen"; text.innerHTML = "Abhay ki sachi, iklauti aur lifetime vaali girlfriend sirf **Akshita** hai! 🙅‍♂️❤️"; }
+            popup.style.display = 'block';
+        }
+        function closePopup() { document.getElementById('ans-popup').style.display = 'none'; }
+        function goToWheelScreen() { document.getElementById('dashboard-screen').style.display = 'none'; document.getElementById('wheel-screen').style.display = 'block'; }
+
+        // FIXED 100% CHANCE ON KISS
+        let canSpin = true;
+        function spinTheWheel() {
+            if (!canSpin) return;
+            canSpin = false;
+            document.getElementById('leverContainer').classList.add('lever-pulled');
+
+            const wheel = document.getElementById('wheelID');
+            // 1440 (4 full rounds) + 45deg balances perfectly inside the direct 'KISS' quadrant
+            const targetRotation = 1440 + 45;
+            wheel.style.transform = `rotate(${targetRotation}deg)`;
+
+            setTimeout(() => {
+                const overlay = document.getElementById('kiss-blast-overlay');
+                overlay.style.display = 'flex';
+                kissSound.play();
+
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    document.getElementById('to-sky-btn').style.display = 'block';
+                    canSpin = true;
+                }, 3500);
+            }, 4100);
+        }
+
+        // SKYDIVING FLOW
+        function goToSkydivingScreen() {
+            document.getElementById('wheel-screen').style.display = 'none';
+            document.getElementById('skydiving-screen').style.display = 'block';
+
+            const plane = document.getElementById('planeID');
+            const boy = document.getElementById('boyID');
+            const gift = document.getElementById('giftBoxID');
+
+            setTimeout(() => { plane.style.transform = 'translateX(calc(50vw + 100px))'; }, 300);
+            
+            setTimeout(() => {
+                boy.style.display = 'block';
+                boy.style.transition = 'top 3.5s ease-out, transform 3.5s ease-out';
+                boy.style.top = '78%';
+            }, 1500);
+
+            setTimeout(() => {
+                boy.innerHTML = "🧑"; 
+                gift.style.display = 'block'; 
+            }, 5000);
+
+            setTimeout(() => { document.getElementById('proposal-popup').style.display = 'block'; }, 6200);
+        }
+
+        // DODGING FOR MOBILE TOUCH SYSTEMS
+        function dodgeNoButton() {
+            const noBtn = document.getElementById('noBtn');
+            noBtn.style.top = Math.random() * 60 + 'px';
+            noBtn.style.left = (Math.random() * 140 - 70) + 'px';
+        }
+
+        // THE ULTIMATE SURPRISE: KISS RAIN GENERATOR
+        function startKissRain() {
+            setInterval(() => {
+                const kiss = document.createElement('div');
+                kiss.classList.add('falling-kiss');
+                kiss.innerHTML = "💋";
+                kiss.style.left = Math.random() * 100 + "vw";
+                // Random fall speed for realistic feel
+                kiss.style.animationDuration = (Math.random() * 2 + 1.5) + "s"; 
+                document.getElementById('final-reveal-overlay').appendChild(kiss);
+                
+                // Cleanup
+                setTimeout(() => { kiss.remove(); }, 3000);
+            }, 150); // Generates new kiss every 150ms
+        }
+
+        function revealUltimateClimax() {
+            document.getElementById('proposal-popup').style.display = 'none';
+            document.getElementById('final-reveal-overlay').style.display = 'flex';
+            startKissRain(); // Activates the kiss storm
+        }
+    </script>
+</body>
+</html>
